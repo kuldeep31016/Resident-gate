@@ -1,0 +1,2035 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TickBoxOS · Resident &amp; Gate Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1419;
+    --ink-soft: #2c3540;
+    --ink-mute: #5b6573;
+    --paper: #faf8f3;
+    --paper-soft: #f4f0e6;
+    --line: #e2dccd;
+    --line-soft: #ede8db;
+    --accent: #b8472a;
+    --accent-deep: #8a3520;
+    --gold: #c89a3c;
+    --green: #4a7c4e;
+    --green-soft: #e8f0e9;
+    --red: #b03030;
+    --red-soft: #f8e3e3;
+    --amber: #c87a1a;
+    --amber-soft: #fdf4e3;
+    --blue: #2c5282;
+    --blue-soft: #e3edf5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    background: #1a1f26;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* STAGE BACKGROUND */
+  .stage {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at top, rgba(184,71,42,.08) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom, rgba(200,154,60,.06) 0%, transparent 50%),
+      #1a1f26;
+    padding: 40px 24px;
+  }
+
+  /* DEMO HEADER */
+  .demo-head {
+    text-align: center;
+    color: #c0c8d2;
+    margin-bottom: 32px;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .demo-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .demo-title {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 500;
+    color: white;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+  .demo-sub {
+    font-size: 14px;
+    color: #8a95a4;
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .demo-tabs {
+    display: flex; gap: 6px; justify-content: center;
+    margin-top: 24px;
+  }
+  .demo-tab {
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #8a95a4;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.03);
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .demo-tab:hover { color: #c0c8d2; border-color: rgba(255,255,255,.2); }
+  .demo-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* TWO-PANEL LAYOUT */
+  .stage-row {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+    align-items: flex-start;
+  }
+  .panel-label {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8a95a4;
+    margin-bottom: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .panel-label strong { color: var(--gold); }
+
+  /* === MOBILE PHONE === */
+  .phone-col { display: flex; flex-direction: column; align-items: center; }
+  .phone {
+    width: 380px;
+    height: 760px;
+    background: var(--ink);
+    border-radius: 44px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #2a3038,
+      0 50px 100px rgba(0,0,0,.5),
+      0 20px 40px rgba(0,0,0,.4);
+    position: relative;
+  }
+  .phone-screen {
+    width: 100%; height: 100%;
+    background: var(--paper);
+    border-radius: 32px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .notch {
+    position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 116px; height: 28px;
+    background: var(--ink);
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+  .status-bar {
+    padding: 10px 24px 4px;
+    display: flex; justify-content: space-between;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .status-icons { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+  /* App header */
+  .app-head {
+    padding: 14px 18px 10px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .app-head-left { display: flex; align-items: center; gap: 10px; }
+  .home-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    color: white;
+    border-radius: 9px;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .home-info-name {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .home-info-unit {
+    font-size: 11px;
+    color: var(--ink-mute);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .app-head-right { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .icon-btn .badge-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid var(--paper);
+  }
+
+  /* SCROLL */
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 70px;
+  }
+  .app-body::-webkit-scrollbar { width: 0; }
+
+  /* SECTIONS */
+  .section { padding: 16px 18px; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .section-link {
+    font-size: 11.5px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* PRE-APPROVAL CARD */
+  .preapprove-card {
+    background: linear-gradient(135deg, var(--ink) 0%, #1a2230 100%);
+    color: var(--paper);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .preapprove-card::after {
+    content: '';
+    position: absolute; right: -30px; top: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(200,154,60,.2) 0%, transparent 70%);
+  }
+  .preapprove-eyebrow {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .preapprove-text {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    position: relative; z-index: 1;
+  }
+  .quick-pre {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    position: relative; z-index: 1;
+  }
+  .quick-btn {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 9px;
+    padding: 10px 4px;
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  .quick-btn:hover { background: rgba(255,255,255,.14); }
+  .quick-icon {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .quick-label {
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  /* ALERT — at gate now */
+  .gate-alert {
+    background: var(--amber-soft);
+    border: 1px solid #f0d9a8;
+    border-left: 3px solid var(--amber);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    animation: pulseAlert 2s infinite;
+  }
+  @keyframes pulseAlert {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200,122,26,.4); }
+    50% { box-shadow: 0 0 0 8px rgba(200,122,26,0); }
+  }
+  .gate-alert-eyebrow {
+    font-size: 9.5px;
+    color: var(--amber);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .gate-alert-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.3; }
+  }
+  .gate-alert-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .gate-alert-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-bottom: 10px;
+  }
+  .gate-alert-actions {
+    display: flex; gap: 6px;
+  }
+  .pill-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill-deny { background: var(--paper); color: var(--red); border: 1px solid #e8c0c0; }
+  .pill-allow { background: var(--green); color: white; }
+  .pill-call { background: var(--ink); color: white; }
+
+  /* TILES */
+  .tile-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tile {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .tile:hover { background: var(--paper-soft); }
+  .tile-icon {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .tile-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .tile-badge {
+    position: absolute; top: 4px; right: 4px;
+    background: var(--accent); color: white;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* DUES CARD */
+  .dues-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dues-card.has-due {
+    background: var(--red-soft);
+    border-color: #e8c0c0;
+  }
+  .dues-info-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .dues-amount {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .dues-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 4px;
+  }
+  .pay-btn {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* RECENT ENTRY LIST */
+  .entry {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry-avatar {
+    width: 40px; height: 40px;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .entry-avatar.green { background: var(--green-soft); border-color: #c8d8c9; }
+  .entry-avatar.amber { background: var(--amber-soft); border-color: #f0d9a8; }
+  .entry-avatar.red { background: var(--red-soft); border-color: #e8c0c0; }
+  .entry-info { flex: 1; min-width: 0; }
+  .entry-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1px;
+  }
+  .entry-sub {
+    font-size: 11px;
+    color: var(--ink-mute);
+  }
+  .entry-time {
+    font-size: 11px;
+    color: var(--ink-mute);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .entry-status {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-top: 3px;
+    display: inline-block;
+  }
+  .entry-status.in { background: var(--green-soft); color: var(--green); }
+  .entry-status.out { background: var(--paper-soft); color: var(--ink-mute); }
+  .entry-status.denied { background: var(--red-soft); color: var(--red); }
+
+  /* COMMUNITY POLL */
+  .poll-card {
+    background: var(--blue-soft);
+    border: 1px solid #c5d5e3;
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .poll-eyebrow {
+    font-size: 10px;
+    color: var(--blue);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .poll-q {
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .poll-opt {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .poll-opt:hover { background: var(--paper-soft); }
+  .poll-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: rgba(44,82,130,.08);
+    z-index: 0;
+  }
+  .poll-opt > * { position: relative; z-index: 1; }
+  .poll-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* NOTICE */
+  .notice {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .notice-eyebrow {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .notice-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .notice-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .ack-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--green-soft);
+    color: var(--green);
+    padding: 1px 7px;
+    border-radius: 8px;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* BOTTOM TAB BAR */
+  .tabbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 0 14px;
+    height: 60px;
+  }
+  .tab-item {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    color: var(--ink-mute);
+    cursor: pointer;
+    font-size: 9.5px;
+    font-weight: 500;
+  }
+  .tab-item.active { color: var(--accent); }
+  .tab-icon {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+  }
+
+  /* SOS BUTTON */
+  .sos-fab {
+    position: absolute;
+    right: 16px;
+    bottom: 78px;
+    width: 56px; height: 56px;
+    background: var(--red);
+    color: white;
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 8px 20px rgba(176,48,48,.5);
+    cursor: pointer;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    animation: sosPulse 2s infinite;
+    z-index: 50;
+  }
+  @keyframes sosPulse {
+    0%, 100% { box-shadow: 0 8px 20px rgba(176,48,48,.5), 0 0 0 0 rgba(176,48,48,.4); }
+    50% { box-shadow: 0 8px 20px rgba(176,48,48,.5), 0 0 0 12px rgba(176,48,48,0); }
+  }
+
+  /* PAGE STATES (mobile) */
+  .m-page { display: none; }
+  .m-page.active { display: block; }
+
+  /* PAY MODAL FRAME */
+  .pay-frame {
+    padding: 18px;
+    background: var(--paper);
+  }
+  .pay-summary {
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .pay-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row.total {
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    border-bottom: none;
+  }
+
+  /* CHILD ENTRY (school bus) */
+  .child-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .child-avatar {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #f4d8a4, #e8b870);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .child-info { flex: 1; }
+  .child-name { font-weight: 500; font-size: 13.5px; }
+  .child-status { font-size: 11.5px; color: var(--green); margin-top: 2px; }
+  .child-status.amber { color: var(--amber); }
+  .child-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-mute); }
+
+  /* ============= GUARD CONSOLE (right panel) ============= */
+  .guard-console {
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.4);
+    overflow: hidden;
+  }
+  .guard-head {
+    background: var(--ink);
+    color: white;
+    padding: 18px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .guard-head-left { display: flex; align-items: center; gap: 14px; }
+  .guard-mark {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .guard-title-block .guard-title {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .guard-title-block .guard-sub {
+    font-size: 11px;
+    color: #8a95a4;
+    margin-top: 2px;
+  }
+  .guard-status {
+    display: flex; gap: 8px; align-items: center;
+    background: rgba(74,124,78,.15);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(74,124,78,.3);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #a8d4ac;
+  }
+  .guard-status::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: #6ed074;
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+
+  .guard-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--paper-soft);
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .guard-stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .guard-stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .guard-stat-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 2px;
+  }
+
+  /* GUARD MAIN GRID */
+  .guard-main {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: 540px;
+  }
+  .guard-feed {
+    padding: 20px 22px;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    max-height: 580px;
+  }
+  .guard-feed-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .guard-feed-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .feed-tabs { display: flex; gap: 4px; }
+  .feed-tab {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink-mute);
+    font-family: inherit;
+  }
+  .feed-tab.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+  .visitor-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+  .visitor-card.urgent {
+    background: var(--amber-soft);
+    border-color: #f0d9a8;
+    border-left: 4px solid var(--amber);
+  }
+  .visitor-card.preapproved {
+    background: var(--green-soft);
+    border-color: #c8d8c9;
+    border-left: 4px solid var(--green);
+  }
+  .visitor-photo {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #d4c8a8, #b8a878);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--ink);
+    border: 2px solid var(--paper);
+  }
+  .visitor-photo.delivery { background: linear-gradient(135deg, #f4a868, #d8842c); color: white; }
+  .visitor-photo.cab { background: linear-gradient(135deg, #f4d870, #d8b830); }
+  .visitor-photo.guest { background: linear-gradient(135deg, #a8c4e8, #6890c8); color: white; }
+  .visitor-name {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .visitor-meta-row {
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    display: flex; gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .visitor-meta-row .mono { font-weight: 500; color: var(--ink); }
+  .visitor-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .tag-preapproved { background: var(--green); color: white; }
+  .tag-walkin { background: var(--amber); color: white; }
+  .tag-pending { background: var(--blue); color: white; }
+  .tag-delivery { background: #d8842c; color: white; }
+  .tag-cab { background: var(--gold); color: var(--ink); }
+  .tag-flag { background: var(--red); color: white; }
+  .visitor-actions { display: flex; flex-direction: column; gap: 5px; }
+  .g-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .g-allow { background: var(--green); color: white; }
+  .g-deny { background: var(--paper); color: var(--red); border: 1px solid #e8c0c0; }
+  .g-call { background: var(--ink); color: white; }
+  .g-ask { background: var(--blue); color: white; }
+  .g-out { background: var(--paper-soft); color: var(--ink); border: 1px solid var(--line); }
+
+  /* GUARD SIDE PANEL */
+  .guard-side {
+    padding: 20px 22px;
+    background: var(--paper-soft);
+    overflow-y: auto;
+    max-height: 580px;
+  }
+  .side-section { margin-bottom: 22px; }
+  .side-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .side-stat {
+    display: flex; justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 12.5px;
+  }
+  .side-stat:last-child { border-bottom: none; }
+  .side-stat-num { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  /* SOS ALERT BLOCK */
+  .sos-block {
+    background: var(--ink);
+    color: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    border: 2px solid var(--red);
+    position: relative;
+    overflow: hidden;
+  }
+  .sos-block::after {
+    content: '';
+    position: absolute; top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(176,48,48,.4) 0%, transparent 70%);
+  }
+  .sos-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: #ff6b6b;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sos-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: #ff6b6b;
+    border-radius: 50%;
+    animation: blink 0.8s infinite;
+  }
+  .sos-title {
+    font-family: 'Fraunces', serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    position: relative; z-index: 1;
+  }
+  .sos-meta {
+    font-size: 11px;
+    color: #c0c8d2;
+    position: relative; z-index: 1;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .quick-action {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .quick-action:hover { background: var(--paper-soft); }
+  .quick-action-icon {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  /* BOTTOM CTA BAR */
+  .pitch-bar {
+    max-width: 1280px;
+    margin: 32px auto 0;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 20px 28px;
+    color: #c0c8d2;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 24px;
+  }
+  .pitch-bar-left { font-size: 13px; line-height: 1.6; max-width: 720px; }
+  .pitch-bar-left strong { color: white; font-weight: 600; }
+  .pitch-bar-right { display: flex; gap: 8px; }
+  .pitch-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.05);
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pitch-btn.primary { background: var(--accent); border-color: var(--accent); }
+
+  /* FEATURE LEGEND (bottom) */
+  .legend {
+    max-width: 1280px;
+    margin: 24px auto 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    color: #c0c8d2;
+  }
+  .legend-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .legend-card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 13.5px;
+    color: white;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .legend-card-sub {
+    font-size: 11.5px;
+    color: #8a95a4;
+    line-height: 1.5;
+  }
+  .legend-card .filled {
+    display: inline-block;
+    background: rgba(74,124,78,.2);
+    color: #8fc99f;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    margin-right: 6px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 1080px) {
+    .stage-row { grid-template-columns: 1fr; }
+    .phone-col { margin: 0 auto; }
+    .legend { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="demo-head">
+    <div class="demo-eyebrow">PROTOTYPE · RESIDENT &amp; GATE EXPERIENCE</div>
+    <h1 class="demo-title">Where the resident meets the gate.</h1>
+    <p class="demo-sub">Two synchronised views: the resident's mobile app on the left, the security guard's gate console on the right. When a resident pre-approves a guest, it appears on the guard's screen instantly — and every entry, exit, and denial is logged to the same tamper-evident audit trail the committee sees.</p>
+    <div class="demo-tabs">
+      <button class="demo-tab active" onclick="showMobile('home', this)">Home</button>
+      <button class="demo-tab" onclick="showMobile('visitors', this)">Visitors</button>
+      <button class="demo-tab" onclick="showMobile('community', this)">Community</button>
+      <button class="demo-tab" onclick="showMobile('pay', this)">Pay Dues</button>
+      <button class="demo-tab" onclick="showMobile('family', this)">Family &amp; Kids</button>
+      <button class="demo-tab" onclick="showMobile('move', this)">Move-In/Out</button>
+    </div>
+  </div>
+
+  <div class="stage-row">
+    <!-- ============== PHONE / RESIDENT ============== -->
+    <div class="phone-col">
+      <div class="panel-label">Resident · <strong>Priya Iyer · A-803</strong></div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="status-icons">●●●● 5G ▮</span>
+          </div>
+
+          <div class="app-head">
+            <div class="app-head-left">
+              <div class="home-mark">L</div>
+              <div>
+                <div class="home-info-name">Lotus Heights</div>
+                <div class="home-info-unit">A-803 · Andheri W</div>
+              </div>
+            </div>
+            <div class="app-head-right">
+              <div class="icon-btn" title="Notifications">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6A4 4 0 0112 6V10L13 12H3L4 10z"/></svg>
+                <span class="badge-dot"></span>
+              </div>
+              <div class="icon-btn" title="Profile">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="6" r="3"/><path d="M3 14C3 11 5 9 8 9S13 11 13 14"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-body">
+
+            <!-- ===== HOME PAGE ===== -->
+            <div id="m-home" class="m-page active">
+              <div class="section">
+                <!-- Pre-approve hero -->
+                <div class="preapprove-card">
+                  <div class="preapprove-eyebrow">PRE-APPROVE A VISITOR</div>
+                  <div class="preapprove-text serif">Who's coming over today?</div>
+                  <div class="quick-pre">
+                    <button class="quick-btn">
+                      <div class="quick-icon">👤</div>
+                      <div class="quick-label">Guest</div>
+                    </button>
+                    <button class="quick-btn">
+                      <div class="quick-icon">🛵</div>
+                      <div class="quick-label">Delivery</div>
+                    </button>
+                    <button class="quick-btn">
+                      <div class="quick-icon">🚖</div>
+                      <div class="quick-label">Cab</div>
+                    </button>
+                    <button class="quick-btn">
+                      <div class="quick-icon">🔧</div>
+                      <div class="quick-label">Service</div>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live gate alert -->
+                <div class="gate-alert">
+                  <div class="gate-alert-eyebrow">AT GATE NOW</div>
+                  <div class="gate-alert-text">Swiggy delivery — Order #4421</div>
+                  <div class="gate-alert-meta">Rider: Suresh K · ID verified · 28 secs ago</div>
+                  <div class="gate-alert-actions">
+                    <button class="pill-btn pill-deny">Deny</button>
+                    <button class="pill-btn pill-call">Call</button>
+                    <button class="pill-btn pill-allow">Send up ✓</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <!-- Tile grid -->
+                <div class="tile-row">
+                  <div class="tile">
+                    <div class="tile-icon">📋</div>
+                    <div class="tile-label">Complaints</div>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">📢</div>
+                    <div class="tile-label">Notices</div>
+                    <span class="tile-badge">3</span>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">🏊</div>
+                    <div class="tile-label">Amenities</div>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">🗳️</div>
+                    <div class="tile-label">Polls</div>
+                    <span class="tile-badge">1</span>
+                  </div>
+                </div>
+                <div class="tile-row">
+                  <div class="tile">
+                    <div class="tile-icon">🚗</div>
+                    <div class="tile-label">Parking</div>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">📂</div>
+                    <div class="tile-label">Vault</div>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">👥</div>
+                    <div class="tile-label">Domestic</div>
+                  </div>
+                  <div class="tile">
+                    <div class="tile-icon">📞</div>
+                    <div class="tile-label">Directory</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="dues-card">
+                  <div>
+                    <div class="dues-info-label">April Maintenance</div>
+                    <div class="dues-amount">₹13,400</div>
+                    <div class="dues-meta">Due in 4 days · ₹0.50 late fee/day</div>
+                  </div>
+                  <button class="pay-btn" onclick="showMobile('pay', null)">Pay Now</button>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Today at the Gate</h3>
+                  <a href="#" class="section-link">View all →</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar green">👤</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Rajesh K. (your guest)</div>
+                    <div class="entry-sub">Pre-approved · Photo verified</div>
+                    <span class="entry-status in">ENTERED</span>
+                  </div>
+                  <div class="entry-time">11:24 AM</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">🛵</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Zomato — Order #2089</div>
+                    <div class="entry-sub">Walk-in · Approved by you</div>
+                    <span class="entry-status in">DELIVERED</span>
+                  </div>
+                  <div class="entry-time">9:48 AM</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar red">🛵</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Unknown delivery</div>
+                    <div class="entry-sub">No order in your name · Guard turned away</div>
+                    <span class="entry-status denied">DENIED AT GATE</span>
+                  </div>
+                  <div class="entry-time">8:30 AM</div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="poll-card">
+                  <div class="poll-eyebrow">⚖ COMMUNITY POLL · 2 days left</div>
+                  <div class="poll-q">Should the rooftop be opened for evening walks (6 – 8 PM)?</div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:62%;"></div><span>Yes, with a guard</span><span class="mono">62%</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:25%;"></div><span>Yes, unsupervised</span><span class="mono">25%</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:13%;"></div><span>No</span><span class="mono">13%</span></div>
+                  <div class="poll-meta">88 of 142 units voted · You haven't voted yet</div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Notices</h3>
+                  <a href="#" class="section-link">All →</a>
+                </div>
+                <div class="notice">
+                  <div class="notice-eyebrow">FINANCIAL</div>
+                  <div class="notice-title">April financial summary published</div>
+                  <div class="notice-meta">
+                    <span>Treasurer · 2 days ago</span>
+                    <span class="ack-chip">✓ ACK'd</span>
+                  </div>
+                </div>
+                <div class="notice">
+                  <div class="notice-eyebrow">MAINTENANCE</div>
+                  <div class="notice-title">Water tank cleaning · 5 May, 9 AM – 1 PM</div>
+                  <div class="notice-meta">
+                    <span>Manager · Yesterday</span>
+                    <span class="ack-chip" style="background:var(--amber-soft);color:var(--amber);">○ TAP TO ACK</span>
+                  </div>
+                </div>
+                <div class="notice">
+                  <div class="notice-eyebrow">AGM</div>
+                  <div class="notice-title">AGM 2026 · Save the date — 9 June, 7 PM</div>
+                  <div class="notice-meta">
+                    <span>Secretary · 3 days ago</span>
+                    <span class="ack-chip">✓ ACK'd</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== VISITORS PAGE ===== -->
+            <div id="m-visitors" class="m-page">
+              <div class="section">
+                <div class="preapprove-card">
+                  <div class="preapprove-eyebrow">NEW PRE-APPROVAL</div>
+                  <div class="preapprove-text serif">Generate a 6-digit gate PIN.</div>
+                  <div style="background:rgba(255,255,255,.06); border-radius:10px; padding:12px;">
+                    <div style="font-size:10.5px; color:#8a95a4; margin-bottom:4px; letter-spacing:.08em; text-transform:uppercase;">Visitor Name</div>
+                    <div style="color:white; font-size:14px; margin-bottom:10px;">Rajesh Kumar</div>
+                    <div style="font-size:10.5px; color:#8a95a4; margin-bottom:4px; letter-spacing:.08em; text-transform:uppercase;">Valid Until</div>
+                    <div style="color:white; font-size:14px; margin-bottom:14px;">Today · 6:00 PM</div>
+                    <div style="background: var(--gold); color: var(--ink); padding: 14px; border-radius: 8px; text-align: center;">
+                      <div style="font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Share with guest</div>
+                      <div class="serif" style="font-size:32px; font-weight:600; letter-spacing:.2em;">4 8 2 7</div>
+                      <div style="font-size:11px; margin-top:4px;">PIN # 4827 · also sent via SMS</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Active Pre-Approvals</h3>
+                  <a href="#" class="section-link">+ New</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar green">👤</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Rajesh Kumar · Guest</div>
+                    <div class="entry-sub">PIN 4827 · Valid till 6 PM today</div>
+                  </div>
+                  <div class="entry-time">Active</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">🔧</div>
+                  <div class="entry-info">
+                    <div class="entry-name">UrbanClap Plumber</div>
+                    <div class="entry-sub">PIN 9912 · Booking #UC-44218 · 3 PM slot</div>
+                  </div>
+                  <div class="entry-time">In 5h</div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Domestic Help · Always Allowed</h3>
+                  <a href="#" class="section-link">Manage</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👩</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Lakshmi (House Help)</div>
+                    <div class="entry-sub">Allowed: Mon–Sat · 7–11 AM, 5–7 PM</div>
+                    <span class="entry-status in">IN · since 7:08 AM</span>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👨</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Ramesh (Driver)</div>
+                    <div class="entry-sub">Allowed: Daily · 8 AM – 10 PM</div>
+                    <span class="entry-status out">OUT</span>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👨</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Newspaper · Hindu Vendor</div>
+                    <div class="entry-sub">Allowed: Daily · 5–7 AM</div>
+                    <span class="entry-status in">VISITED · 6:14 AM</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Visitor History · last 7 days</h3>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">🛵</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Amazon Delivery</div>
+                    <div class="entry-sub">Walk-in · Allowed by you</div>
+                  </div>
+                  <div class="entry-time">Yesterday</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👤</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Anjali (cousin)</div>
+                    <div class="entry-sub">Pre-approved · Stayed 4h 12m</div>
+                  </div>
+                  <div class="entry-time">2 days ago</div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">🚖</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Uber · KA-04-AB-1247</div>
+                    <div class="entry-sub">Pickup · 2:14 AM</div>
+                  </div>
+                  <div class="entry-time">3 days ago</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== COMMUNITY ===== -->
+            <div id="m-community" class="m-page">
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Active Polls &amp; Votes</h3>
+                </div>
+                <div class="poll-card" style="margin-bottom:10px;">
+                  <div class="poll-eyebrow">⚖ AGM RESOLUTION · BINDING</div>
+                  <div class="poll-q">Adopt revised maintenance rate of ₹3.20/sqft from 1 July 2026?</div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:71%;"></div><span>For</span><span class="mono">71% (101)</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:18%;"></div><span>Against</span><span class="mono">18% (26)</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:11%;"></div><span>Abstain</span><span class="mono">11% (15)</span></div>
+                  <div class="poll-meta">Special resolution · Closes at AGM, 9 June</div>
+                </div>
+                <div class="poll-card">
+                  <div class="poll-eyebrow">💬 COMMUNITY · ADVISORY</div>
+                  <div class="poll-q">Rooftop evening walks (6 – 8 PM)?</div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:62%;"></div><span>Yes, with a guard</span><span class="mono">62%</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:25%;"></div><span>Yes, unsupervised</span><span class="mono">25%</span></div>
+                  <div class="poll-opt"><div class="poll-fill" style="width:13%;"></div><span>No</span><span class="mono">13%</span></div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Amenity Bookings</h3>
+                  <a href="#" class="section-link">+ Book</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">🏊</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Pool · 6:30 – 7:30 PM</div>
+                    <div class="entry-sub">Today · 4 of 8 slots available</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">🎉</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Party Hall · Sat 10 May</div>
+                    <div class="entry-sub">Booked · ₹3,500 deposit paid</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">🏸</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Badminton Court · Tomorrow</div>
+                    <div class="entry-sub">Slot: 7–8 AM · paired with B-202</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Resident Directory</h3>
+                  <a href="#" class="section-link">Search</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">📞</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Society Manager · Vikram</div>
+                    <div class="entry-sub">+91 98xxxx4421 · 8 AM – 8 PM</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">📞</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Main Gate · Security</div>
+                    <div class="entry-sub">+91 98xxxx7700 · 24×7</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">📞</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Treasurer · R. Mehta</div>
+                    <div class="entry-sub">A-401 · Available Sun 10–12</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== PAY DUES ===== -->
+            <div id="m-pay" class="m-page">
+              <div class="pay-frame">
+                <div style="text-align:center; padding: 16px 0 22px;">
+                  <div style="font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:6px; font-weight:600;">Outstanding</div>
+                  <div class="serif" style="font-size:42px; font-weight:600; letter-spacing:-.02em;">₹13,400</div>
+                  <div style="font-size:12px; color:var(--ink-mute); margin-top:4px;">Apt A-803 · April 2026</div>
+                </div>
+
+                <div class="pay-summary">
+                  <div class="pay-row"><span>Maintenance (1,200 sqft × ₹3.20)</span><span class="mono">₹3,840</span></div>
+                  <div class="pay-row"><span>Sinking Fund</span><span class="mono">₹2,400</span></div>
+                  <div class="pay-row"><span>Repair Fund</span><span class="mono">₹1,800</span></div>
+                  <div class="pay-row"><span>Water (per unit)</span><span class="mono">₹1,200</span></div>
+                  <div class="pay-row"><span>Service Charges</span><span class="mono">₹2,800</span></div>
+                  <div class="pay-row"><span>Lift &amp; Common Area</span><span class="mono">₹820</span></div>
+                  <div class="pay-row"><span>GST @ 18%</span><span class="mono">₹540</span></div>
+                  <div class="pay-row total"><span>Total Due</span><span class="mono">₹13,400</span></div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <button class="pay-btn" style="width:100%; padding: 14px; background:#5f259f;">Pay with UPI</button>
+                  <button class="pay-btn" style="width:100%; padding: 14px; background:var(--paper-soft); color:var(--ink); border:1px solid var(--line);">Net Banking / Card</button>
+                  <button class="pay-btn" style="width:100%; padding: 14px; background:var(--paper-soft); color:var(--ink); border:1px solid var(--line);">Auto-Pay every month</button>
+                </div>
+
+                <div style="margin-top: 18px; padding: 12px 14px; background: var(--green-soft); border:1px solid #c8d8c9; border-radius: 8px; font-size: 12px; color: var(--green);">
+                  ✓ Receipt is auto-generated and signed by Treasurer (maker-checker). GST invoice attached.
+                </div>
+
+                <div style="margin-top: 18px;">
+                  <div class="section-head" style="margin-bottom:8px;">
+                    <h3 class="section-title">Past Receipts</h3>
+                    <a href="#" class="section-link">All →</a>
+                  </div>
+                  <div class="entry">
+                    <div class="entry-avatar green">✓</div>
+                    <div class="entry-info">
+                      <div class="entry-name">March 2026 · ₹13,400</div>
+                      <div class="entry-sub">Paid 28 Mar · UPI · Receipt RC-3104</div>
+                    </div>
+                  </div>
+                  <div class="entry">
+                    <div class="entry-avatar green">✓</div>
+                    <div class="entry-info">
+                      <div class="entry-name">Feb 2026 · ₹13,400</div>
+                      <div class="entry-sub">Paid 24 Feb · NEFT · Receipt RC-2941</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== FAMILY & KIDS ===== -->
+            <div id="m-family" class="m-page">
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Children · School Tracking</h3>
+                  <a href="#" class="section-link">+ Add</a>
+                </div>
+                <div class="child-card" style="margin-bottom:10px;">
+                  <div class="child-avatar">A</div>
+                  <div class="child-info">
+                    <div class="child-name">Aanya (8 yrs) · DPS Kandivali</div>
+                    <div class="child-status">✓ Boarded school bus · went out gate</div>
+                  </div>
+                  <div class="child-time">7:24 AM</div>
+                </div>
+                <div class="child-card" style="margin-bottom:10px;">
+                  <div class="child-avatar">A</div>
+                  <div class="child-info">
+                    <div class="child-name">Aanya · expected back</div>
+                    <div class="child-status amber">⏰ Bus arrival expected 3:15 PM</div>
+                  </div>
+                  <div class="child-time">in 2h</div>
+                </div>
+                <div class="child-card">
+                  <div class="child-avatar" style="background:linear-gradient(135deg,#a8c4e8,#6890c8); color:white;">V</div>
+                  <div class="child-info">
+                    <div class="child-name">Viraj (5 yrs) · Little Star Pre-K</div>
+                    <div class="child-status">✓ Picked up by mother at 12:48 PM</div>
+                  </div>
+                  <div class="child-time">12:48 PM</div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Family Members</h3>
+                  <a href="#" class="section-link">+ Add</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👤</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Karthik Iyer (spouse)</div>
+                    <div class="entry-sub">Primary owner · admin access</div>
+                    <span class="entry-status out">OUT · since 8:42 AM</span>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">👤</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Sushma Iyer (mother-in-law)</div>
+                    <div class="entry-sub">Family member · sees-only access</div>
+                    <span class="entry-status in">IN</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Senior Care · Wellness Pings</h3>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar green">●</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Sushma · Last activity 14 min ago</div>
+                    <div class="entry-sub">Tapped "I'm OK" at 11:32 AM</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">⏰</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Next wellness check</div>
+                    <div class="entry-sub">Today 5:00 PM · auto-alerts you if missed</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Tenants · Verified</h3>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar green">✓</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Unit C-1102 · Mr. &amp; Mrs. Sharma</div>
+                    <div class="entry-sub">Police verification · valid till 31 Mar 2027</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">⏰</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Unit B-405 · Mr. Pathak</div>
+                    <div class="entry-sub">Police verification expires in 18 days</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== MOVE-IN / MOVE-OUT ===== -->
+            <div id="m-move" class="m-page">
+              <div class="section">
+                <div class="preapprove-card">
+                  <div class="preapprove-eyebrow">REQUEST · MOVE-IN / MOVE-OUT</div>
+                  <div class="preapprove-text serif">Schedule your move-out for B-405</div>
+                  <div style="background:rgba(255,255,255,.06); border-radius:10px; padding:12px;">
+                    <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08);">
+                      <span style="font-size:11px; color:#8a95a4;">Move-out date</span>
+                      <span style="color:white; font-size:13px;">28 May 2026</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08);">
+                      <span style="font-size:11px; color:#8a95a4;">Movers</span>
+                      <span style="color:white; font-size:13px;">PackPro · GSTIN ✓</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08);">
+                      <span style="font-size:11px; color:#8a95a4;">Lift booking</span>
+                      <span style="color:white; font-size:13px;">Service lift · 9 AM – 2 PM</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 0;">
+                      <span style="font-size:11px; color:#8a95a4;">NOC required</span>
+                      <span style="color:var(--gold); font-size:13px; font-weight:600;">Pending committee</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Checklist · Move-out</h3>
+                </div>
+                <div style="font-size: 12.5px;">
+                  <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom: 1px solid var(--line-soft);"><span>✓ Maintenance dues cleared</span><span class="ack-chip">DONE</span></div>
+                  <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom: 1px solid var(--line-soft);"><span>✓ Last 6 months bills paid</span><span class="ack-chip">DONE</span></div>
+                  <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom: 1px solid var(--line-soft);"><span>○ NOC from Society</span><span class="ack-chip" style="background:var(--amber-soft);color:var(--amber);">PENDING</span></div>
+                  <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom: 1px solid var(--line-soft);"><span>○ Damage inspection</span><span class="ack-chip" style="background:var(--paper-soft);color:var(--ink-mute);">SCHEDULED 26 MAY</span></div>
+                  <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom: 1px solid var(--line-soft);"><span>○ Lift &amp; building access ID return</span><span class="ack-chip" style="background:var(--paper-soft);color:var(--ink-mute);">ON MOVE-OUT DAY</span></div>
+                  <div style="display:flex; justify-content:space-between; padding:10px 0;"><span>○ Vehicle sticker return</span><span class="ack-chip" style="background:var(--paper-soft);color:var(--ink-mute);">ON MOVE-OUT DAY</span></div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <h3 class="section-title">Parking · Vehicle Stickers</h3>
+                  <a href="#" class="section-link">Manage</a>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">🚗</div>
+                  <div class="entry-info">
+                    <div class="entry-name">MH-04-EQ-2244 · Honda City</div>
+                    <div class="entry-sub">Slot P-A-12 · Sticker valid till Mar 2027</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar">🛵</div>
+                  <div class="entry-info">
+                    <div class="entry-name">MH-04-CD-8810 · Activa</div>
+                    <div class="entry-sub">Slot P-2W-04 · Sticker valid till Mar 2027</div>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="entry-avatar amber">🚗</div>
+                  <div class="entry-info">
+                    <div class="entry-name">Visitor parking · MH-12-AB-9301</div>
+                    <div class="entry-sub">Pre-approved for guest Rajesh K · expires 6 PM</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SOS button -->
+          <div class="sos-fab" title="Emergency SOS">SOS</div>
+
+          <!-- Tab bar -->
+          <div class="tabbar">
+            <div class="tab-item active" onclick="showMobile('home', null)">
+              <div class="tab-icon">🏠</div>
+              <div>Home</div>
+            </div>
+            <div class="tab-item" onclick="showMobile('visitors', null)">
+              <div class="tab-icon">👥</div>
+              <div>Visitors</div>
+            </div>
+            <div class="tab-item" onclick="showMobile('community', null)">
+              <div class="tab-icon">📣</div>
+              <div>Community</div>
+            </div>
+            <div class="tab-item" onclick="showMobile('pay', null)">
+              <div class="tab-icon">💳</div>
+              <div>Pay</div>
+            </div>
+            <div class="tab-item" onclick="showMobile('family', null)">
+              <div class="tab-icon">👨‍👩‍👧</div>
+              <div>Family</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== GUARD CONSOLE ============== -->
+    <div>
+      <div class="panel-label">Gate Console · <strong>Main Gate · Sundar P. (on duty)</strong></div>
+      <div class="guard-console">
+        <div class="guard-head">
+          <div class="guard-head-left">
+            <div class="guard-mark">G</div>
+            <div class="guard-title-block">
+              <div class="guard-title">Lotus Heights · Main Gate</div>
+              <div class="guard-sub">Shift: Sundar P. · 6 AM – 2 PM · 3rd day</div>
+            </div>
+          </div>
+          <div class="guard-status">Online</div>
+        </div>
+
+        <div class="guard-stats">
+          <div>
+            <div class="guard-stat-label">In Now</div>
+            <div class="guard-stat-value">12</div>
+            <div class="guard-stat-meta">visitors</div>
+          </div>
+          <div>
+            <div class="guard-stat-label">Today</div>
+            <div class="guard-stat-value">87</div>
+            <div class="guard-stat-meta">entries</div>
+          </div>
+          <div>
+            <div class="guard-stat-label">Pre-approved</div>
+            <div class="guard-stat-value">62</div>
+            <div class="guard-stat-meta">71% of total</div>
+          </div>
+          <div>
+            <div class="guard-stat-label">Denied</div>
+            <div class="guard-stat-value">4</div>
+            <div class="guard-stat-meta">today</div>
+          </div>
+          <div>
+            <div class="guard-stat-label">Open Alerts</div>
+            <div class="guard-stat-value" style="color:var(--red);">1</div>
+            <div class="guard-stat-meta">SOS active</div>
+          </div>
+        </div>
+
+        <div class="guard-main">
+          <div class="guard-feed">
+            <div class="guard-feed-head">
+              <div class="guard-feed-title">Live Gate Feed</div>
+              <div class="feed-tabs">
+                <button class="feed-tab active">All</button>
+                <button class="feed-tab">Pending</button>
+                <button class="feed-tab">In</button>
+                <button class="feed-tab">Out</button>
+              </div>
+            </div>
+
+            <!-- URGENT: Walk-in awaiting resident response -->
+            <div class="visitor-card urgent">
+              <div class="visitor-photo delivery">🛵</div>
+              <div>
+                <div class="visitor-name">Suresh K. · Swiggy</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-walkin">WALK-IN · ASKING</span>
+                  <span class="visitor-tag tag-delivery">DELIVERY</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>For: <span class="mono">A-803 (Iyer)</span></span>
+                  <span>ID: <span class="mono">DL2104</span></span>
+                  <span>Waiting <span class="mono">28s</span></span>
+                </div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-ask">↗ Ping</button>
+                <button class="g-btn g-deny">Deny</button>
+              </div>
+            </div>
+
+            <!-- Pre-approved guest -->
+            <div class="visitor-card preapproved">
+              <div class="visitor-photo guest">RK</div>
+              <div>
+                <div class="visitor-name">Rajesh Kumar · Guest</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-preapproved">PRE-APPROVED · PIN 4827</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>For: <span class="mono">A-803 (Iyer)</span></span>
+                  <span>Photo verified</span>
+                  <span>Valid till <span class="mono">6 PM</span></span>
+                </div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-allow">Allow IN</button>
+                <button class="g-btn g-deny">Deny</button>
+              </div>
+            </div>
+
+            <!-- Unknown delivery / cooling-off -->
+            <div class="visitor-card">
+              <div class="visitor-photo cab">🚖</div>
+              <div>
+                <div class="visitor-name">Uber · MH-04-EX-7741</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-cab">CAB · PICKUP</span>
+                  <span class="visitor-tag tag-pending">AWAITING</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>Driver: <span class="mono">Ramesh M. · TS-XYZ-9912</span></span>
+                  <span>For: <span class="mono">B-202 (Rao)</span></span>
+                </div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-allow">Allow IN</button>
+                <button class="g-btn g-deny">Deny</button>
+              </div>
+            </div>
+
+            <!-- COI flagged vendor -->
+            <div class="visitor-card" style="border-left:4px solid var(--red);">
+              <div class="visitor-photo" style="background: linear-gradient(135deg,#e89898,#c66060);">⚐</div>
+              <div>
+                <div class="visitor-name">Anand Plumbing · Service</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-flag">VENDOR · COI FLAG</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>For: <span class="mono">Common area · B-Wing</span></span>
+                  <span>Job: <span class="mono">PR-2026-0419 (pending approval)</span></span>
+                </div>
+                <div style="font-size:11px; color:var(--red); margin-top:4px;">⚐ Vendor under conflict-of-interest review · do not let in until committee clears</div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-deny">Hold</button>
+                <button class="g-btn g-call">Call MGR</button>
+              </div>
+            </div>
+
+            <!-- IN logs -->
+            <div class="visitor-card">
+              <div class="visitor-photo">👨</div>
+              <div>
+                <div class="visitor-name">Vinod · Painter (UrbanClap)</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-preapproved">PRE-APPROVED · IN</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>For: <span class="mono">C-501</span></span>
+                  <span>Entered <span class="mono">11:08 AM</span></span>
+                </div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-out">Mark OUT</button>
+              </div>
+            </div>
+
+            <div class="visitor-card">
+              <div class="visitor-photo delivery">📦</div>
+              <div>
+                <div class="visitor-name">Amazon · Order #112-44218</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag tag-delivery">DELIVERY · DELIVERED</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>For: <span class="mono">A-401 (Mehta)</span></span>
+                  <span>Time at gate <span class="mono">4 min</span></span>
+                </div>
+              </div>
+              <div class="visitor-actions">
+                <button class="g-btn g-out" disabled style="opacity:.5;">OUT logged</button>
+              </div>
+            </div>
+
+            <!-- Denied -->
+            <div class="visitor-card" style="opacity:.7;">
+              <div class="visitor-photo delivery" style="background:linear-gradient(135deg,#bbb,#888);">🛵</div>
+              <div>
+                <div class="visitor-name">Unknown · "Delivery"</div>
+                <div class="visitor-meta-row">
+                  <span class="visitor-tag" style="background:#666; color:white;">DENIED · NO ORDER</span>
+                </div>
+                <div class="visitor-meta-row">
+                  <span>Claimed: <span class="mono">A-803</span></span>
+                  <span>Resident confirmed no order</span>
+                  <span><span class="mono">8:30 AM</span></span>
+                </div>
+              </div>
+              <div></div>
+            </div>
+          </div>
+
+          <div class="guard-side">
+            <!-- SOS alert -->
+            <div class="sos-block">
+              <div class="sos-eyebrow">⚠ ACTIVE SOS</div>
+              <div class="sos-title">Mrs. Kapoor · B-1102</div>
+              <div class="sos-meta">Triggered 14 min ago · medical · ambulance dispatched · MC notified</div>
+              <button class="g-btn g-call" style="width:100%; margin-top:10px;">Call B-1102</button>
+            </div>
+
+            <div class="side-section">
+              <div class="side-section-title">Domestic Help · IN</div>
+              <div class="side-stat"><span>Lakshmi → A-803</span><span class="side-stat-num">7:08</span></div>
+              <div class="side-stat"><span>Geeta → B-501</span><span class="side-stat-num">7:14</span></div>
+              <div class="side-stat"><span>Suman → C-302</span><span class="side-stat-num">7:22</span></div>
+              <div class="side-stat"><span>Ramesh (driver) → A-401</span><span class="side-stat-num">8:42</span></div>
+              <div class="side-stat" style="color:var(--ink-mute);"><span>+ 14 more</span><span class="side-stat-num">—</span></div>
+            </div>
+
+            <div class="side-section">
+              <div class="side-section-title">School Bus Departures · 7 AM</div>
+              <div class="side-stat"><span>Aanya (A-803) ✓</span><span class="side-stat-num">7:24</span></div>
+              <div class="side-stat"><span>Ishaan (B-202) ✓</span><span class="side-stat-num">7:24</span></div>
+              <div class="side-stat"><span>Diya (C-104) ✓</span><span class="side-stat-num">7:24</span></div>
+              <div class="side-stat" style="color:var(--amber);"><span>Kabir (A-602) ⚠</span><span class="side-stat-num">absent</span></div>
+            </div>
+
+            <div class="side-section">
+              <div class="side-section-title">Quick Actions</div>
+              <div class="quick-grid">
+                <button class="quick-action"><div class="quick-action-icon">🚨</div>Trigger SOS Alert</button>
+                <button class="quick-action"><div class="quick-action-icon">📞</div>Call MGR</button>
+                <button class="quick-action"><div class="quick-action-icon">📷</div>Capture &amp; Log</button>
+                <button class="quick-action"><div class="quick-action-icon">🚗</div>Visitor Parking</button>
+                <button class="quick-action"><div class="quick-action-icon">📋</div>Daily Register</button>
+                <button class="quick-action"><div class="quick-action-icon">🔍</div>Patrol Check-in</button>
+              </div>
+            </div>
+
+            <div class="side-section">
+              <div class="side-section-title">Patrol Status</div>
+              <div class="side-stat"><span>Last check-in (Wing A)</span><span class="side-stat-num">11:30</span></div>
+              <div class="side-stat"><span>Next check-in (Wing B)</span><span class="side-stat-num" style="color:var(--amber);">11:55</span></div>
+              <div class="side-stat"><span>Missed today</span><span class="side-stat-num">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PITCH BAR -->
+  <div class="pitch-bar">
+    <div class="pitch-bar-left">
+      <strong>Same backbone, three views.</strong> The resident's pre-approval, the guard's allow/deny, and the committee's audit trail are the same event — written once, signed once, hash-chained. No app on the market today shows this loop end-to-end.
+    </div>
+    <div class="pitch-bar-right">
+      <button class="pitch-btn">View Committee Side</button>
+      <button class="pitch-btn primary">Schedule Live Demo</button>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-card">
+      <div class="legend-card-title"><span class="filled">FILLED</span>Visitor &amp; Delivery Approvals</div>
+      <div class="legend-card-sub">Pre-approval PINs · walk-in ping-to-resident · pre-approved domestic help · cab pickup logging · 4-second resident response · denied entry permanently logged.</div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-card-title"><span class="filled">FILLED</span>Emergency &amp; Safety</div>
+      <div class="legend-card-sub">SOS button · auto-notify guard + MC + family · ambulance dispatch tracking · senior wellness pings · school bus tracking with absence alerts.</div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-card-title"><span class="filled">FILLED</span>Move-In/Move-Out &amp; Parking</div>
+      <div class="legend-card-sub">Move-out checklist with NOC workflow · damage inspection · vehicle stickers · visitor parking with auto-expiry · access ID return tracking.</div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-card-title"><span class="filled">FILLED</span>Tenant Verification &amp; Polls</div>
+      <div class="legend-card-sub">Police verification expiry tracking · binding AGM resolutions vs advisory polls · acknowledgement tracking on every notice (Bye-Law 173 evidence).</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showMobile(pageId, tabEl) {
+    document.querySelectorAll('.m-page').forEach(p => p.classList.remove('active'));
+    var pg = document.getElementById('m-' + pageId);
+    if (pg) pg.classList.add('active');
+
+    if (tabEl && tabEl.classList.contains('demo-tab')) {
+      document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+      tabEl.classList.add('active');
+    }
+
+    // Sync bottom tabs
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    var idx = ['home','visitors','community','pay','family'].indexOf(pageId);
+    if (idx >= 0) {
+      var bottoms = document.querySelectorAll('.tab-item');
+      if (bottoms[idx]) bottoms[idx].classList.add('active');
+    }
+
+    // Sync top demo tabs
+    var tabIdx = ['home','visitors','community','pay','family','move'].indexOf(pageId);
+    if (tabIdx >= 0) {
+      document.querySelectorAll('.demo-tab').forEach((t,i) => {
+        t.classList.toggle('active', i === tabIdx);
+      });
+    }
+
+    var body = document.querySelector('.app-body');
+    if (body) body.scrollTop = 0;
+  }
+
+  // Approval click feedback on guard side
+  document.querySelectorAll('.g-allow, .pill-allow, .g-out').forEach(b => {
+    b.addEventListener('click', function(e) {
+      e.preventDefault();
+      var card = this.closest('.visitor-card') || this.closest('.gate-alert');
+      if (card) {
+        card.style.transition = 'opacity .4s';
+        card.style.opacity = '0.4';
+      }
+    });
+  });
+  document.querySelectorAll('.g-deny, .pill-deny').forEach(b => {
+    b.addEventListener('click', function(e) {
+      e.preventDefault();
+      var card = this.closest('.visitor-card') || this.closest('.gate-alert');
+      if (card) {
+        card.style.transition = 'opacity .4s';
+        card.style.opacity = '0.3';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
